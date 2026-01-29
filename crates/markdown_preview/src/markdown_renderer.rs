@@ -610,6 +610,14 @@ fn render_markdown_code_block(
     parsed: &ParsedMarkdownCodeBlock,
     cx: &mut RenderContext,
 ) -> AnyElement {
+    // Check if this is a mermaid diagram
+    if parsed.language.as_deref() == Some("mermaid") {
+        let element_id =
+            format!("mermaid-{}-{}", parsed.source_range.start, parsed.source_range.end);
+        return crate::mermaid_diagram::mermaid_diagram(element_id, parsed.contents.clone())
+            .into_any_element();
+    }
+
     let body = if let Some(highlights) = parsed.highlights.as_ref() {
         StyledText::new(parsed.contents.clone()).with_default_highlights(
             &cx.buffer_text_style,
